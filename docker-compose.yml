@@ -1,0 +1,131 @@
+version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: openmagnetics
+      POSTGRES_USER: openmagnetics
+      POSTGRES_PASSWORD: openmagnetics
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openmagnetics -d openmagnetics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo:
+    image: mongo:6
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: openmagnetics
+      MONGO_INITDB_ROOT_PASSWORD: openmagnetics
+    volumes:
+      - mongodata:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./WebBackend
+      dockerfile: Dockerfile
+    image: openmagnetics-backend:dev
+    working_dir: /app
+    environment:
+      # Celery / RabbitMQ
+      BROKER_URL: amqp://guest:guest@rabbitmq:5672//
+      RESULT_BACKEND: rpc://
+      # Postgres
+      OM_DB_ADDRESS: postgres
+      OM_DB_PORT: "5432"
+      OM_DB_NAME: openmagnetics
+      OM_DB_USER: openmagnetics
+      OM_DB_PASSWORD: openmagnetics
+      # Mongo
+      OM_MONGO_DRIVER: mongodb
+      OM_MONGO_USER: openmagnetics
+      OM_MONGO_PASSWORD: openmagnetics
+      OM_MONGO_ADDRESS: mongo:27017
+    volumes:
+      - ./WebBackend:/app
+      - ./cci_coords:/opt/openmagnetics/cci_coords
+    ports:
+      - "8000:8000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  worker:
+    image: openmagnetics-backend:dev
+    working_dir: /app
+    command: python3 -m celery -A app.backend.plotter worker --loglevel=INFO
+    environment:
+      BROKER_URL: amqp://guest:guest@rabbitmq:5672//
+      RESULT_BACKEND: rpc://
+      # Postgres
+      OM_DB_ADDRESS: postgres
+      OM_DB_PORT: "5432"
+      OM_DB_NAME: openmagnetics
+      OM_DB_USER: openmagnetics
+      OM_DB_PASSWORD: openmagnetics
+      # Mongo
+      OM_MONGO_DRIVER: mongodb
+      OM_MONGO_USER: openmagnetics
+      OM_MONGO_PASSWORD: openmagnetics
+      OM_MONGO_ADDRESS: mongo:27017
+    volumes:
+      - ./WebBackend:/app
+      - ./cci_coords:/opt/openmagnetics/cci_coords
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./WebFrontend
+      dockerfile: Dockerfile
+    image: openmagnetics-frontend:dev
+    working_dir: /app
+    environment:
+      VITE_BACKEND_PROXY: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./WebFrontend:/app
+      - frontend_node_modules:/app/node_modules
+      - ./WebSharedComponents:/WebSharedComponents:ro
+      - ./MagneticBuilderApp:/MagneticBuilderApp:ro
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  mongodata:
+  frontend_node_modules:

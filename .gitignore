@@ -1,0 +1,33 @@
+# Editor/OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# Node
+**/node_modules/
+
+# C/C++ build outputs
+**/build/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/Testing/
+**/Makefile
+**/*.a
+**/*.so
+**/*.dll
+**/*.lib
+**/*.pdb
+
+# Dist/artifacts
+dist/
+output/
+

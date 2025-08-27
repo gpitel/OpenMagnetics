@@ -1,0 +1,10 @@
+WebFrontend/node_modules
+WebFrontend/dist
+WebFrontend/.vite
+WebFrontend/npm-debug.log
+WebFrontend/yarn.lock
+WebFrontend/pnpm-lock.yaml
+WebFrontend/package-lock.json
+
+WebBackend/.venv
+WebBackend/__pycache__
