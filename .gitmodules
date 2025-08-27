@@ -1,0 +1,43 @@
+[submodule "MAS"]
+    path = MAS
+    url = ../MAS.git
+
+[submodule "MKF"]
+    path = MKF
+    url = ../MKF.git
+
+[submodule "MKFNet"]
+    path = MKFNet
+    url = ../MKFNet.git
+
+[submodule "MVB"]
+    path = MVB
+    url = ../MVB.git
+
+[submodule "PyMKF"]
+    path = PyMKF
+    url = ../PyMKF.git
+
+[submodule "WebBackend"]
+    path = WebBackend
+    url = ../WebBackend.git
+
+[submodule "WebFrontend"]
+    path = WebFrontend
+    url = ../WebFrontend.git
+
+[submodule "WebSharedComponents"]
+    path = WebSharedComponents
+    url = ../WebSharedComponents.git
+
+[submodule "MagneticBuilderApp"]
+    path = MagneticBuilderApp
+    url = ../MagneticBuilderApp.git
+
+[submodule "Lab"]
+    path = Lab
+    url = ../Lab.git
+
+[submodule "cci_coords"]
+    path = cci_coords
+    url = ../cci_coords.git
