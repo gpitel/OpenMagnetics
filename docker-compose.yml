@@ -53,6 +53,8 @@ services:
       # Celery / RabbitMQ
       BROKER_URL: amqp://guest:guest@rabbitmq:5672//
       RESULT_BACKEND: rpc://
+      # Headless Qt for FreeCAD
+      QT_QPA_PLATFORM: offscreen
       # Postgres
       OM_DB_ADDRESS: postgres
       OM_DB_PORT: "5432"
@@ -76,6 +78,12 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import FreeCAD, Part' && curl -fsS http://localhost:8000/ >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   worker:
     image: openmagnetics-backend:dev
@@ -84,6 +92,7 @@ services:
     environment:
       BROKER_URL: amqp://guest:guest@rabbitmq:5672//
       RESULT_BACKEND: rpc://
+      QT_QPA_PLATFORM: offscreen
       # Postgres
       OM_DB_ADDRESS: postgres
       OM_DB_PORT: "5432"
@@ -105,6 +114,25 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |-
+          python - <<'PY'
+          import socket, sys
+          import FreeCAD, Part
+          for host, port in [('rabbitmq', 5672), ('postgres', 5432), ('mongo', 27017)]:
+              try:
+                  with socket.create_connection((host, port), timeout=2):
+                      pass
+              except Exception:
+                  sys.exit(1)
+          print('OK')
+          PY
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   frontend:
     build:
@@ -123,7 +151,8 @@ services:
     ports:
       - "5173:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:
