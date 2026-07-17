@@ -1,10 +1,12 @@
 [submodule "MAS"]
     path = MAS
     url = ../MAS.git
+    branch = feature/shielding-requirement
 
 [submodule "MKF"]
     path = MKF
     url = ../MKF.git
+    branch = feature/shielding-requirement
 
 [submodule "MKFNet"]
     path = MKFNet
@@ -21,18 +23,22 @@
 [submodule "WebBackend"]
     path = WebBackend
     url = ../WebBackend.git
+    branch = feature/shielding-requirement
 
 [submodule "WebFrontend"]
     path = WebFrontend
     url = ../WebFrontend.git
+    branch = feature/shielding-requirement
 
 [submodule "WebSharedComponents"]
     path = WebSharedComponents
     url = ../WebSharedComponents.git
+    branch = feature/shielding-requirement
 
 [submodule "MagneticBuilderApp"]
     path = MagneticBuilderApp
     url = ../MagneticBuilderApp.git
+    branch = feature/shielding-requirement
 
 [submodule "Lab"]
     path = Lab
@@ -41,3 +47,8 @@
 [submodule "cci_coords"]
     path = cci_coords
     url = ../cci_coords.git
+
+[submodule "WebLibMKF"]
+    path = WebLibMKF
+    url = ../WebLibMKF.git
+    branch = feature/shielding-requirement
