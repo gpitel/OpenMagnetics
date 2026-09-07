@@ -1,4 +1,7 @@
-version: "3.9"
+# Project name -> container prefix. Containers come up as om-dev-<service>-1, which
+# keeps this fork stack visually distinct from the prebuilt upstream container
+# (om-upstream, from alfvii/openmagnetics:latest, which owns host ports 4173/8000).
+name: om-dev
 
 services:
   rabbitmq:
